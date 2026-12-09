@@ -1,0 +1,18 @@
+name: First Workflow
+on: 
+  push: 
+    branches:
+      - main
+jobs:
+  example-job : 
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Print welcome message 
+        run: echo "hello world!"
+
+      - name: checkout-repo 
+        uses: actions/checkout@v7.0.1
+
+      - name: list repo files 
+        run: ls -la
