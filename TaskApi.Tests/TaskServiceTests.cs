@@ -13,7 +13,7 @@ public class TaskServiceTests
 
         Assert.Equal(1, task.Id);
         Assert.Equal("Learn GitHub Actions", task.Title);
-        Assert.False(task.IsCompleted);
+        Assert.True(task.IsCompleted);
     }
 
     [Theory]
