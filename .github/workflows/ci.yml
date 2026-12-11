@@ -35,7 +35,7 @@ jobs:
         run: dotnet build --no-restore --configuration Release
       
       - name: Run xUnit tests
-         run: dotnet test --no-build --configuration Release --verbosity normal --logger "trx;LogFileName=test-results.trx" --results-directory ./test-results
+        run: dotnet test --no-build --configuration Release --verbosity normal --logger "trx;LogFileName=test-results.trx" --results-directory ./test-results
 
 
       - name: Upload test results
