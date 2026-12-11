@@ -92,3 +92,32 @@ jobs:
           name: frontend-dist
           path: frontend/dist/frontend
           retention-days: 7
+
+  deploy-staging:
+    needs: [ build-and-test, frontend-ci ]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: staging
+
+    steps:
+      - name: Download API artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: task-api-publish
+          path: ./deploy/api
+
+      - name: Download Frontend artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-dist
+          path: ./deploy/frontend
+
+      - name: Verify injected config & secret masking
+        env:
+          ASPNETCORE_ENVIRONMENT: ${{ vars.ASPNETCORE_ENVIRONMENT }}
+          ConnectionStrings__DefaultConnection: ${{ secrets.DB_CONNECTION_STRING }}
+          Jwt__SecretKey: ${{ secrets.JWT_SECRET }}
+        run: |
+          echo "Deploying to environment: $ASPNETCORE_ENVIRONMENT"
+          echo "Masked secret test: $ConnectionStrings__DefaultConnection"
+          ls -la ./deploy/api ./deploy/frontend
