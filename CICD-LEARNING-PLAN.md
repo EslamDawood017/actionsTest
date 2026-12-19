@@ -38,18 +38,18 @@
 
 ---
 
-### Phase 4: Enterprise CD — Automating IIS Deployments (For Work at IT-Blocks) 🔜 (Next Up)
-- [ ] **Azure DevOps Pipelines (YAML):** Translate GitHub Actions concepts to `azure-pipelines.yml`.
-- [ ] **Self-Hosted Windows Agent:** Understand how Azure DevOps connects to internal Windows Servers behind a firewall.
-- [ ] **Multi-Stage CD Pipeline:**
-  - `Build` Stage (compile + xUnit + publish artifact)
-  - `Deploy to Staging/QA` Stage
-  - **Manual Approval Gate** (QA sign-off before Production)
-  - `Deploy to Production IIS` Stage (stop App Pool → Web Deploy/copy files → swap config → start App Pool → smoke test & rollback strategy).
+### Phase 4: Enterprise CD — Automating IIS Deployments (For Work at IT-Blocks) ✅ (Completed — Dec 19, 2026)
+- [x] **Azure DevOps Pipelines (YAML):** Created `azure-pipelines.yml` (`trigger`, `pr`, `stages`, `DotNetCoreCLI@2`, `PublishPipelineArtifact@1`).
+- [x] **Self-Hosted Windows Agent:** Configured and ran `C:\azdo-agent` in the `Default` agent pool connected to Azure DevOps Cloud (`dev.azure.com/EslamDawood`).
+- [x] **Multi-Stage CD Pipeline + Local IIS:**
+  - `Build` Stage (compile + xUnit + publish `TaskApi.zip` artifact)
+  - `Deploy_QA` Stage (auto-deployed via `scripts/deploy-iis.ps1` to IIS `TaskApi-QA` on `:8081` + `/api/health` smoke test)
+  - **Manual Approval Gate** (`Prod-IIS` Environment approval check before Production)
+  - `Deploy_Prod` Stage (deployed to IIS `TaskApi-Prod` on `:8082` + `/api/health` smoke test)
 
 ---
 
-### Phase 5: Containerized CI/CD with Docker & Azure
+### Phase 5: Containerized CI/CD with Docker & Azure 🔜 (Next Up)
 - [ ] **Multi-Stage `Dockerfile`:** Build and package `TaskApi` (and frontend) into a lightweight production container image.
 - [ ] **Container Registry:** Push tagged images automatically in CI to GitHub Container Registry (`ghcr.io`) or Azure Container Registry (`ACR`).
 - [ ] **Cloud Deployment:** Auto-deploy containers to Azure App Service / Azure Container Apps.
@@ -70,3 +70,4 @@
 | **Dec 9, 2026** | Session 1 | Scaffolded `CicdLab.sln` (`TaskApi` Controllers/Services + `TaskApi.Tests`), learned GitHub Actions basics, wrote `.github/workflows/ci.yml`, pushed `main` to `actionsTest.git`. | Remove `main.yml`, set up Branch Protection on `main`, and run the broken-PR test lab. |
 | **Dec 11, 2026** | Session 2 | Completed Phase 2 (PR cleanup, Branch Protection + Broken PR lab, NuGet caching, `.trx` + `task-api-publish` artifacts, Angular 21 `frontend-ci` parallel job) & Lesson 5 (`staging` environment, secrets masking, `deploy-staging` job). | Lesson 6: EF Core SQL Server migrations in CI (`migrations.sql` & `efbundle`). |
 | **Dec 12, 2026** | Session 3 | Completed Lesson 6 (`AppDbContext`, `InitialCreate` migration, `dotnet-ef` tool manifest, `db-migrations` artifact with idempotent SQL + `efbundle`). Phase 3 complete! | Phase 4: Azure DevOps Pipelines (`azure-pipelines.yml`) & automating IIS deployments. |
+| **Dec 19, 2026** | Session 4 | Completed Phase 4! Connected `azdo` remote, set up Self-Hosted Windows Agent (`C:\azdo-agent`), enabled local IIS + .NET 9 Hosting Bundle, and ran 3-stage `azure-pipelines.yml` (`Build` → `Deploy_QA :8081` → Manual Approval → `Deploy_Prod :8082`). | Phase 5: Containerized CI/CD with Docker & GHCR/Azure. |
