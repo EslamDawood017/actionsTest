@@ -20,36 +20,36 @@
 
 ---
 
-### Phase 2: Real-World CI, Branch Protection & Artifacts 🔜 (Next Session)
-- [ ] **Cleanup:** Remove the old `.github/workflows/main.yml` from `actionsTest.git` via a Pull Request.
-- [ ] **Branch Protection & PR Gate:**
-  - Configure GitHub Branch Protection rules on `main` (require PR + require `.NET CI` status check to pass before merging).
-  - *Lab:* Create a feature branch, intentionally break an xUnit test, open a PR, watch CI block the merge, fix the test, and merge cleanly.
-- [ ] **Pipeline Speed & Outputs:**
-  - Add NuGet package caching (`actions/cache` or `setup-dotnet` built-in `cache: true`).
-  - Publish test results & build artifacts (`dotnet publish` + `actions/upload-artifact@v4`).
-- [ ] **Frontend CI (React / Angular):** Add `npm ci`, lint, build, and frontend test steps to a full-stack workflow.
+### Phase 2: Real-World CI, Branch Protection & Artifacts ✅ (Completed — Dec 11, 2026)
+- [x] **Cleanup:** Removed the old `.github/workflows/main.yml` from `actionsTest.git` via a Pull Request (`chore/cleanup-workflows`).
+- [x] **Branch Protection & PR Gate:**
+  - Configured GitHub Branch Protection rules on `main` (require PR + require `build-and-test` status check to pass before merging).
+  - *Lab:* Created `feat/test-branch-protection`, intentionally broke an xUnit assertion, watched CI block the merge, fixed the test, and merged cleanly.
+- [x] **Pipeline Speed & Outputs:**
+  - Added NuGet package caching (`actions/cache@v4`).
+  - Published `.trx` test results (`if: always()`) and API build artifacts (`dotnet publish` + `actions/upload-artifact@v4`).
+- [x] **Frontend CI (Angular 21):** Added Angular 21 app in `frontend/` and parallel `frontend-ci` job (`npm install`, `ng test --watch=false`, `ng build`, `frontend-dist` artifact).
 
 ---
 
-### Phase 3: Full-Stack Configs, Secrets & Database Migrations
-- [ ] **Secrets & Environments:** Manage connection strings, JWT keys, and `appsettings.Production.json` using GitHub/Azure Secrets & Environments (never commit secrets).
-- [ ] **SQL Server & EF Core in CI/CD:** Generate idempotent SQL migration scripts (`dotnet ef migrations script --idempotent`) or EF Core migration bundles safely inside a pipeline.
+### Phase 3: Full-Stack Configs, Secrets & Database Migrations ✅ (Completed — Dec 12, 2026)
+- [x] **Secrets & Environments:** Created GitHub `staging` environment with `DB_CONNECTION_STRING`, `JWT_SECRET` secrets and `ASPNETCORE_ENVIRONMENT` variable; added `deploy-staging` job (`needs: [build-and-test, frontend-ci]`, `if: github.ref == 'refs/heads/main' && github.event_name == 'push'`, `actions/download-artifact@v4`, and verified `***` secret masking).
+- [x] **SQL Server & EF Core in CI/CD:** Added `AppDbContext` (`EF Core SQL Server`), `InitialCreate` migration, `.config/dotnet-tools.json` (`dotnet-ef`), and CI steps generating both idempotent `migrations.sql` and `efbundle` into the `db-migrations` artifact.
 
 ---
 
-### Phase 4: Enterprise CD — Automating IIS Deployments (For Work at IT-Blocks)
-- [ ] **Azure DevOps Pipelines (YAML):** Translate GitHub Actions concepts to `azure-pipelines.yml`.
-- [ ] **Self-Hosted Windows Agent:** Understand how Azure DevOps connects to internal Windows Servers behind a firewall.
-- [ ] **Multi-Stage CD Pipeline:**
-  - `Build` Stage (compile + xUnit + publish artifact)
-  - `Deploy to Staging/QA` Stage
-  - **Manual Approval Gate** (QA sign-off before Production)
-  - `Deploy to Production IIS` Stage (stop App Pool → Web Deploy/copy files → swap config → start App Pool → smoke test & rollback strategy).
+### Phase 4: Enterprise CD — Automating IIS Deployments (For Work at IT-Blocks) ✅ (Completed — Dec 19, 2026)
+- [x] **Azure DevOps Pipelines (YAML):** Created `azure-pipelines.yml` (`trigger`, `pr`, `stages`, `DotNetCoreCLI@2`, `PublishPipelineArtifact@1`).
+- [x] **Self-Hosted Windows Agent:** Configured and ran `C:\azdo-agent` in the `Default` agent pool connected to Azure DevOps Cloud (`dev.azure.com/EslamDawood`).
+- [x] **Multi-Stage CD Pipeline + Local IIS:**
+  - `Build` Stage (compile + xUnit + publish `TaskApi.zip` artifact)
+  - `Deploy_QA` Stage (auto-deployed via `scripts/deploy-iis.ps1` to IIS `TaskApi-QA` on `:8081` + `/api/health` smoke test)
+  - **Manual Approval Gate** (`Prod-IIS` Environment approval check before Production)
+  - `Deploy_Prod` Stage (deployed to IIS `TaskApi-Prod` on `:8082` + `/api/health` smoke test)
 
 ---
 
-### Phase 5: Containerized CI/CD with Docker & Azure
+### Phase 5: Containerized CI/CD with Docker & Azure 🔜 (Next Up)
 - [ ] **Multi-Stage `Dockerfile`:** Build and package `TaskApi` (and frontend) into a lightweight production container image.
 - [ ] **Container Registry:** Push tagged images automatically in CI to GitHub Container Registry (`ghcr.io`) or Azure Container Registry (`ACR`).
 - [ ] **Cloud Deployment:** Auto-deploy containers to Azure App Service / Azure Container Apps.
@@ -68,3 +68,6 @@
 | Date | Session | What We Accomplished | Next Up |
 | :--- | :--- | :--- | :--- |
 | **Dec 9, 2026** | Session 1 | Scaffolded `CicdLab.sln` (`TaskApi` Controllers/Services + `TaskApi.Tests`), learned GitHub Actions basics, wrote `.github/workflows/ci.yml`, pushed `main` to `actionsTest.git`. | Remove `main.yml`, set up Branch Protection on `main`, and run the broken-PR test lab. |
+| **Dec 11, 2026** | Session 2 | Completed Phase 2 (PR cleanup, Branch Protection + Broken PR lab, NuGet caching, `.trx` + `task-api-publish` artifacts, Angular 21 `frontend-ci` parallel job) & Lesson 5 (`staging` environment, secrets masking, `deploy-staging` job). | Lesson 6: EF Core SQL Server migrations in CI (`migrations.sql` & `efbundle`). |
+| **Dec 12, 2026** | Session 3 | Completed Lesson 6 (`AppDbContext`, `InitialCreate` migration, `dotnet-ef` tool manifest, `db-migrations` artifact with idempotent SQL + `efbundle`). Phase 3 complete! | Phase 4: Azure DevOps Pipelines (`azure-pipelines.yml`) & automating IIS deployments. |
+| **Dec 19, 2026** | Session 4 | Completed Phase 4! Connected `azdo` remote, set up Self-Hosted Windows Agent (`C:\azdo-agent`), enabled local IIS + .NET 9 Hosting Bundle, and ran 3-stage `azure-pipelines.yml` (`Build` → `Deploy_QA :8081` → Manual Approval → `Deploy_Prod :8082`). | Phase 5: Containerized CI/CD with Docker & GHCR/Azure. |
